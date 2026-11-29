@@ -3,7 +3,7 @@ import random
 
 
 screen = turtle.Screen()
-screen.title("Turtle Tic-Tac-Toe")
+screen.title("Tic-Tac-Toe")
 screen.setup(width=600, height=600)
 screen.bgcolor("white")
 
@@ -13,7 +13,7 @@ screen.tracer(0)
 board = [" "] * 9
 current_player = "X"
 game_over = False
-game_mode = None  
+game_mode = None
 
 # Create drawer turtles
 grid_drawer = turtle.Turtle()
@@ -30,6 +30,7 @@ text_drawer.hideturtle()
 menu_drawer = turtle.Turtle()
 menu_drawer.hideturtle()
 
+
 def draw_button(x, y, width, height, text, bg_color):
     menu_drawer.penup()
     menu_drawer.goto(x, y)
@@ -42,25 +43,29 @@ def draw_button(x, y, width, height, text, bg_color):
         menu_drawer.forward(height)
         menu_drawer.left(90)
     menu_drawer.end_fill()
-    
+
     menu_drawer.penup()
     menu_drawer.goto(x + width / 2, y + height / 2 - 0.1)
     menu_drawer.color("white")
     menu_drawer.write(text, align="center", font=("Arial", 14, "bold"))
+
 
 def draw_menu():
     menu_drawer.clear()
     menu_drawer.penup()
     menu_drawer.goto(1.5, 2.3)
     menu_drawer.color("black")
-    menu_drawer.write("TIC-TAC-TOE", align="center", font=("Arial", 32, "bold"))
-    
+    menu_drawer.write("TIC-TAC-TOE", align="center",
+                      font=("Arial", 32, "bold"))
+
     menu_drawer.goto(1.5, 2.0)
-    menu_drawer.write("Select a Game Mode:", align="center", font=("Arial", 16, "italic"))
-    
+    menu_drawer.write("Select a Game Mode:", align="center",
+                      font=("Arial", 16, "italic"))
+
     draw_button(0.2, 0.8, 1.2, 0.6, "1 Player (vs Bot)", "#1f77b4")
     draw_button(1.6, 0.8, 1.2, 0.6, "2 Players", "#2ca02c")
     screen.update()
+
 
 def start_game(mode):
     global game_mode
@@ -68,6 +73,7 @@ def start_game(mode):
     menu_drawer.clear()
     draw_grid()
     update_status("Player X's Turn")
+
 
 def draw_grid():
     grid_drawer.color("black")
@@ -82,6 +88,7 @@ def draw_grid():
         grid_drawer.pendown()
         grid_drawer.goto(x, 3)
     screen.update()
+
 
 def draw_x(col, row):
     piece_drawer.color("blue")
@@ -101,16 +108,18 @@ def draw_x(col, row):
     piece_drawer.goto(right, top)
     screen.update()
 
+
 def draw_o(col, row):
     piece_drawer.color("red")
     center_x = col + 0.5
     center_y = row + 0.5
-    
+
     piece_drawer.penup()
     piece_drawer.goto(center_x, center_y - 0.35)
     piece_drawer.pendown()
     piece_drawer.circle(0.35, steps=60)
     screen.update()
+
 
 def check_winner():
     win_conditions = list()
@@ -122,7 +131,6 @@ def check_winner():
     win_conditions.append((2, 5, 8))
     win_conditions.append((0, 4, 8))
     win_conditions.append((2, 4, 6))
-    
 
     for pos1, pos2, pos3 in win_conditions:
         if board[pos1] == board[pos2] == board[pos3] != " ":
@@ -131,6 +139,7 @@ def check_winner():
         return "Tie"
     return None
 
+
 def update_status(text):
     text_drawer.clear()
     text_drawer.penup()
@@ -138,6 +147,7 @@ def update_status(text):
     text_drawer.color("black")
     text_drawer.write(text, align="center", font=("Arial", 16, "bold"))
     screen.update()
+
 
 def bot_move():
     global current_player, game_over
@@ -151,13 +161,13 @@ def bot_move():
 
     if len(available_moves) > 0:
         bot_choice = random.choice(available_moves)
-        
+
         bot_row = bot_choice // 3
         bot_col = bot_choice % 3
 
         board[bot_choice] = "O"
         draw_o(bot_col, bot_row)
-        
+
         winner = check_winner()
         if winner:
             end_game(winner)
@@ -165,9 +175,9 @@ def bot_move():
             current_player = "X"
             update_status("Player X's Turn")
 
+
 def handle_click(x, y):
     global current_player, game_over
-    
 
     if game_mode is None:
         if 0.2 <= x <= 1.4 and 0.8 <= y <= 1.4:
@@ -178,10 +188,10 @@ def handle_click(x, y):
 
     if game_over:
         return
-        
+
     if game_mode == "1" and current_player == "O":
         return
-        
+
     if x < 0 or x > 3 or y < 0 or y > 3:
         return
 
@@ -213,6 +223,7 @@ def handle_click(x, y):
                 current_player = "X"
                 update_status("Player X's Turn")
 
+
 def end_game(winner):
     global game_over
     game_over = True
@@ -223,6 +234,7 @@ def end_game(winner):
             update_status("Bot Wins! Close window to exit.")
         else:
             update_status(f"Player {winner} Wins! Close window to exit.")
+
 
 draw_menu()
 
