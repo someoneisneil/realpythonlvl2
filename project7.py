@@ -124,7 +124,7 @@ line_colors = {
     'Blue': BART_BLUE
 }
 
-# Build connected graph for shortest-path calculation
+
 graph = {stn: [] for stn in stations}
 for stn_list in lines.values():
     for i in range(len(stn_list) - 1):
@@ -270,7 +270,7 @@ def on_station_click(stn_name):
 
 
 window = tk.Tk()
-window.title("San Francisco Bay Area BART System Map (5 Lines & 48 Stations)")
+window.title("San Francisco Bay Area BART System Map")
 window.configure(bg=BART_NAVY)
 window.geometry("950x800+10+0")
 
@@ -315,7 +315,7 @@ bottom_labels = {
 for stn, (x, y) in stations.items():
     tag_name = f"stn_{stn}"
 
-    # Large invisible hitbox so stations (including Berryessa) are easy to click
+    # Large invisible hitbox so stations are easy to click
     c.create_oval(x - 14, y - 14, x + 14, y + 14,
                   fill='', outline='', tags=tag_name)
 
