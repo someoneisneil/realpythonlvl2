@@ -1,77 +1,133 @@
 import tkinter as tk
 
-class Calculator:
-    def __init__(self, root):
-        self.root = root
-        self.root.title("Simple Calculator")
-        self.root.geometry("300x400")
-        self.root.resizable(False, False)
+window = tk.Tk()
+window.title("Calculator")
+window.geometry("300x300")
+window.resizable(0, 0)
 
-        self.expression = ""
 
-        # Display screen
-        self.display_var = tk.StringVar()
-        display = tk.Entry(
-            root, 
-            textvariable=self.display_var, 
-            font=("Arial", 24), 
-            bd=10, 
-            insertwidth=2, 
-            width=14, 
-            borderwidth=4, 
-            justify="right"
-        )
-        display.grid(row=0, column=0, columnspan=4, padx=10, pady=15)
+def press_num(num):
+    text_in_box = entr_label.cget('text')
+    text_in_expr = expr_label.cget('text')
 
-        # Button layout
-        buttons = [
-            ('7', 1, 0), ('8', 1, 1), ('9', 1, 2), ('/', 1, 3),
-            ('4', 2, 0), ('5', 2, 1), ('6', 2, 2), ('*', 2, 3),
-            ('1', 3, 0), ('2', 3, 1), ('3', 3, 2), ('-', 3, 3),
-            ('C', 4, 0), ('0', 4, 1), ('=', 4, 2), ('+', 4, 3),
-        ]
+    if '=' in text_in_expr or text_in_box == 'ERROR !!!':
+        expr_label.configure(text='')
+        text_in_box = ''
 
-        # Create and place buttons on the grid
-        for (text, row, col) in buttons:
-            if text == '=':
-                btn = tk.Button(root, text=text, font=("Arial", 18), height=2, width=4,
-                                command=self.calculate)
-            elif text == 'C':
-                btn = tk.Button(root, text=text, font=("Arial", 18), height=2, width=4,
-                                command=self.clear)
-            else:
-                btn = tk.Button(root, text=text, font=("Arial", 18), height=2, width=4,
-                                command=lambda t=text: self.press(t))
-            btn.grid(row=row, column=col, sticky="nsew", padx=2, pady=2)
+    if num == '.' and '.' in text_in_box:
+        return
 
-        # Make grid cells expand evenly
-        for i in range(5):
-            root.grid_rowconfigure(i, weight=1)
-        for i in range(4):
-            root.grid_columnconfigure(i, weight=1)
+    if num == '.' and text_in_box == '':
+        entr_label.configure(text='0.')
+        return
 
-    def press(self, key):
-        self.expression += str(key)
-        self.display_var.set(self.expression)
+    if num == 0 and text_in_box == '0':
+        return
 
-    def clear(self):
-        self.expression = ""
-        self.display_var.set("")
+    if text_in_box == '0' and num != '.':
+        entr_label.configure(text=str(num))
+        return
 
-    def calculate(self):
-        try:
-            # Evaluate the math expression safely
-            result = str(eval(self.expression))
-            self.display_var.set(result)
-            self.expression = result
-        except ZeroDivisionError:
-            self.display_var.set("Cannot divide by 0")
-            self.expression = ""
-        except Exception:
-            self.display_var.set("Error")
-            self.expression = ""
+    entr_label.configure(text=text_in_box + str(num))
 
-if __name__ == "__main__":
-    root = tk.Tk()
-    app = Calculator(root)
-    root.mainloop()
+
+def press_op(operator):
+    text_in_box = entr_label.cget('text')
+    text_in_expr = expr_label.cget('text')
+
+    if text_in_box == 'ERROR !!!':
+        expr_label.configure(text='')
+        entr_label.configure(text='')
+        return
+
+    if '=' in text_in_expr:
+        expr_label.configure(text=text_in_box + operator)
+        entr_label.configure(text='')
+        return
+
+    if not text_in_box:
+        if text_in_expr and text_in_expr[-1] in '+-*/':
+            expr_label.configure(text=text_in_expr[:-1] + operator)
+        return
+
+    expr_label.configure(text=text_in_expr + text_in_box + operator)
+    entr_label.configure(text='')
+
+
+def press_C():
+    expr_label.configure(text='')
+    entr_label.configure(text='')
+
+
+def press_eq():
+    text_in_box = entr_label.cget('text')
+    text_in_expr = expr_label.cget('text')
+
+    if not text_in_box or '=' in text_in_expr:
+        return
+
+    expr_label.configure(text=text_in_expr + text_in_box + ' = ')
+
+    try:
+        result = eval(text_in_expr + text_in_box)
+        if isinstance(result, float) and result.is_integer():
+            result = int(result)
+        entr_label.configure(text=str(result))
+    except:
+        entr_label.configure(text='ERROR !!!')
+
+
+expr_label = tk.Label(window, text='', bg='grey', height=3,
+                      borderwidth=3, relief='ridge', anchor=tk.E)
+expr_label.grid(column=0, row=0, columnspan=5, sticky=tk.NSEW)
+
+entr_label = tk.Label(window, text='', bg='grey', font=(
+    'Arial bold', 15), height=3, borderwidth=3, relief='ridge', anchor=tk.E)
+entr_label.grid(column=0, row=1, columnspan=5, sticky=tk.NSEW)
+
+
+tk.Button(text=' 7 ', fg='black', bg='grey', command=lambda: press_num(
+    7)).grid(row=2, column=0, sticky=tk.NSEW)
+tk.Button(text=' 8 ', fg='black', bg='grey', command=lambda: press_num(
+    8)).grid(row=2, column=1, sticky=tk.NSEW)
+tk.Button(text=' 9 ', fg='black', bg='grey', command=lambda: press_num(
+    9)).grid(row=2, column=2, sticky=tk.NSEW)
+tk.Button(text=' / ', fg='black', bg='grey',
+          command=lambda: press_op('/')).grid(row=2, column=3, sticky=tk.NSEW)
+tk.Button(text=' C ', fg='black', bg='grey', command=press_C).grid(
+    row=2, column=4, rowspan=2, sticky=tk.NSEW)
+
+tk.Button(text=' 4 ', fg='black', bg='grey', command=lambda: press_num(
+    4)).grid(row=3, column=0, sticky=tk.NSEW)
+tk.Button(text=' 5 ', fg='black', bg='grey', command=lambda: press_num(
+    5)).grid(row=3, column=1, sticky=tk.NSEW)
+tk.Button(text=' 6 ', fg='black', bg='grey', command=lambda: press_num(
+    6)).grid(row=3, column=2, sticky=tk.NSEW)
+tk.Button(text=' * ', fg='black', bg='grey',
+          command=lambda: press_op('*')).grid(row=3, column=3, sticky=tk.NSEW)
+
+tk.Button(text=' 1 ', fg='black', bg='grey', command=lambda: press_num(
+    1)).grid(row=4, column=0, sticky=tk.NSEW)
+tk.Button(text=' 2 ', fg='black', bg='grey', command=lambda: press_num(
+    2)).grid(row=4, column=1, sticky=tk.NSEW)
+tk.Button(text=' 3 ', fg='black', bg='grey', command=lambda: press_num(
+    3)).grid(row=4, column=2, sticky=tk.NSEW)
+tk.Button(text=' - ', fg='black', bg='grey',
+          command=lambda: press_op('-')).grid(row=4, column=3, sticky=tk.NSEW)
+tk.Button(text=' = ', fg='black', bg='grey', command=press_eq).grid(
+    row=4, column=4, rowspan=2, sticky=tk.NSEW)
+
+tk.Button(text=' 0 ', fg='black', bg='grey', command=lambda: press_num(
+    0)).grid(row=5, column=0, columnspan=2, sticky=tk.NSEW)
+tk.Button(text=' . ', fg='black', bg='grey', command=lambda: press_num(
+    '.')).grid(row=5, column=2, sticky=tk.NSEW)
+tk.Button(text=' + ', fg='black', bg='grey',
+          command=lambda: press_op('+')).grid(row=5, column=3, sticky=tk.NSEW)
+
+
+for i in range(6):
+    window.grid_rowconfigure(i, weight=1)
+for i in range(5):
+    window.grid_columnconfigure(i, weight=1)
+
+tk.mainloop()
