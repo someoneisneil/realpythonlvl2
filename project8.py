@@ -1,10 +1,13 @@
 import tkinter as tk
 import math
 
+# setup main window
 window = tk.Tk()
 window.title("Calculator")
 window.geometry("360x360")
 window.resizable(0, 0)
+
+# strip trailing zero from whole numbers
 
 
 def clean_num(val):
@@ -12,12 +15,16 @@ def clean_num(val):
         return str(int(val))
     return str(val)
 
+# switch ac and ce button text
+
 
 def update_ac_label():
     box = entr_label.cget('text')
     expr = expr_label.cget('text')
     ac_btn.configure(text=' CE ' if (
         box and box != 'ERROR !!!' and '=' not in expr) else ' AC ')
+
+# handle number and decimal clicks
 
 
 def press_num(num):
@@ -51,6 +58,8 @@ def press_num(num):
     entr_label.configure(text=box + str(num))
     update_ac_label()
 
+# add open or close parenthases
+
 
 def press_paren(p):
     box = entr_label.cget('text')
@@ -71,6 +80,8 @@ def press_paren(p):
             entr_label.configure(text='')
 
     update_ac_label()
+
+# handle math operators
 
 
 def press_op(operator):
@@ -104,6 +115,8 @@ def press_op(operator):
     entr_label.configure(text='')
     update_ac_label()
 
+# scientfic notation exponent
+
 
 def press_exp():
     box = entr_label.cget('text')
@@ -118,6 +131,8 @@ def press_exp():
 
     entr_label.configure(text=box + 'E')
     update_ac_label()
+
+# square root calculaton
 
 
 def press_sqrt():
@@ -146,6 +161,8 @@ def press_sqrt():
 
     update_ac_label()
 
+# factoral math
+
 
 def press_fact():
     box = entr_label.cget('text')
@@ -168,6 +185,8 @@ def press_fact():
 
     update_ac_label()
 
+# convert to percentage
+
 
 def press_pct():
     box = entr_label.cget('text')
@@ -186,6 +205,8 @@ def press_pct():
 
     update_ac_label()
 
+# clear entry or reset everything
+
 
 def press_ac_ce():
     box = entr_label.cget('text')
@@ -198,6 +219,8 @@ def press_ac_ce():
         entr_label.configure(text='')
 
     update_ac_label()
+
+# evaluate final expresson
 
 
 def press_eq():
@@ -228,6 +251,7 @@ def press_eq():
     update_ac_label()
 
 
+# top and bottom diplay labels
 expr_label = tk.Label(window, text='', bg='grey', height=3,
                       borderwidth=3, relief='ridge', anchor=tk.E)
 expr_label.grid(column=0, row=0, columnspan=5, sticky=tk.NSEW)
@@ -236,6 +260,7 @@ entr_label = tk.Label(window, text='', bg='grey', font=(
     'Arial bold', 15), height=3, borderwidth=3, relief='ridge', anchor=tk.E)
 entr_label.grid(column=0, row=1, columnspan=5, sticky=tk.NSEW)
 
+# layout all calulator buttons
 buttons = [
     (' x! ', 2, 0, 1, press_fact),
     (' ( ',  2, 1, 1, lambda: press_paren('(')),
@@ -270,6 +295,7 @@ for (txt, r, c, span, cmd) in buttons:
     if txt == ' AC ':
         ac_btn = btn
 
+# make grid rows and columns stretch
 for i in range(7):
     window.grid_rowconfigure(i, weight=1)
 for i in range(5):
